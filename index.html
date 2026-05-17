@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#6C63FF">
+    <title>押したのだあれ？</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ====== ホーム画面 ====== -->
+<div id="screen-home" class="screen active">
+    <div class="screen-inner">
+        <div class="logo-area">
+            <div class="logo-icon">👆</div>
+            <h1 class="logo-title">押したのだあれ？</h1>
+            <p class="logo-sub">みんなで楽しむ匿名投票ゲーム</p>
+        </div>
+        <div class="btn-stack">
+            <button class="btn btn-primary" onclick="showScreen('screen-create')">
+                🎯 ルームを作る
+            </button>
+            <button class="btn btn-outline" onclick="showScreen('screen-join')">
+                🚪 ルームに入る
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ====== ルーム作成画面 ====== -->
+<div id="screen-create" class="screen">
+    <div class="screen-inner">
+        <button class="back-btn" onclick="showScreen('screen-home')">← 戻る</button>
+        <h2 class="screen-title">ルームを作る</h2>
+        <div class="form-group">
+            <label class="form-label">あなたの名前</label>
+            <input type="text" id="host-name" class="form-input" placeholder="例: 田中" maxlength="10" autocomplete="off">
+        </div>
+        <button class="btn btn-primary" onclick="createRoom()">
+            ルームを作成する
+        </button>
+    </div>
+</div>
+
+<!-- ====== ルーム参加画面 ====== -->
+<div id="screen-join" class="screen">
+    <div class="screen-inner">
+        <button class="back-btn" onclick="showScreen('screen-home')">← 戻る</button>
+        <h2 class="screen-title">ルームに入る</h2>
+        <div class="form-group">
+            <label class="form-label">あなたの名前</label>
+            <input type="text" id="player-name" class="form-input" placeholder="例: 佐藤" maxlength="10" autocomplete="off">
+        </div>
+        <div class="form-group">
+            <label class="form-label">ルームコード（4文字）</label>
+            <input type="text" id="room-code-input" class="form-input room-code-input"
+                   placeholder="ABCD" maxlength="4" autocomplete="off"
+                   oninput="this.value = this.value.toUpperCase()">
+        </div>
+        <button class="btn btn-primary" onclick="joinRoom()">
+            参加する
+        </button>
+    </div>
+</div>
+
+<!-- ====== 待機室（ホスト用）====== -->
+<div id="screen-waiting-host" class="screen">
+    <div class="screen-inner">
+        <div class="room-code-card">
+            <p class="room-code-label">ルームコード</p>
+            <div id="display-room-code" class="room-code-big">----</div>
+            <p class="room-code-hint">このコードをみんなに教えてね！</p>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <span class="section-title">👥 参加者</span>
+                <span class="badge" id="player-count-host">0人</span>
+            </div>
+            <div id="player-list-host" class="player-chips"></div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <span class="section-title">💬 お題</span>
+            </div>
+            <textarea id="question-input" class="form-textarea" placeholder="お題を入力するか、ランダムボタンを押してね" rows="3"></textarea>
+            <button class="btn btn-outline small-btn" onclick="randomQuestion()">
+                🎲 ランダムお題
+            </button>
+        </div>
+
+        <button class="btn btn-primary" onclick="startRound()">
+            ゲームスタート！🚀
+        </button>
+    </div>
+</div>
+
+<!-- ====== 待機室（プレイヤー用）====== -->
+<div id="screen-waiting-player" class="screen">
+    <div class="screen-inner">
+        <div class="waiting-header">
+            <div class="pulse-icon">⏳</div>
+            <h2 class="waiting-title">ホストを待っています…</h2>
+            <p id="waiting-room-code" class="waiting-sub"></p>
+        </div>
+        <div class="section">
+            <div class="section-header">
+                <span class="section-title">👥 参加者</span>
+                <span class="badge" id="player-count-player">0人</span>
+            </div>
+            <div id="player-list-player" class="player-chips"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== 投票画面（プレイヤー用）====== -->
+<div id="screen-question-player" class="screen">
+    <div class="screen-inner">
+        <p class="question-label-text">お題</p>
+        <div class="question-box">
+            <p id="question-text-player" class="question-text"></p>
+        </div>
+
+        <div class="progress-area">
+            <div class="progress-text">
+                <span id="voted-count-p">0</span>/<span id="total-count-p">0</span>人 回答済み
+            </div>
+            <div class="progress-bar-bg">
+                <div id="progress-fill-p" class="progress-fill"></div>
+            </div>
+        </div>
+
+        <div id="vote-buttons" class="vote-area">
+            <p class="vote-hint">手元を見られないように！</p>
+            <div class="vote-btns">
+                <button class="btn-vote btn-yes" onclick="vote('yes')">
+                    <span class="vote-emoji">✋</span>
+                    <span class="vote-label">はい</span>
+                </button>
+                <button class="btn-vote btn-no" onclick="vote('no')">
+                    <span class="vote-emoji">🙅</span>
+                    <span class="vote-label">いいえ</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="voted-msg" class="voted-message" style="display:none">
+            <div class="voted-icon">✅</div>
+            <p class="voted-text">回答完了！みんなの回答を待ってます…</p>
+        </div>
+    </div>
+</div>
+
+<!-- ====== 投票管理画面（ホスト用）====== -->
+<div id="screen-question-host" class="screen">
+    <div class="screen-inner">
+        <p class="question-label-text">お題</p>
+        <div class="question-box">
+            <p id="question-text-host" class="question-text"></p>
+        </div>
+
+        <div class="progress-area">
+            <div class="progress-text">
+                <span id="voted-count-h">0</span>/<span id="total-count-h">0</span>人 回答済み
+            </div>
+            <div class="progress-bar-bg">
+                <div id="progress-fill-h" class="progress-fill"></div>
+            </div>
+        </div>
+
+        <div id="vote-status-list" class="player-chips status-chips"></div>
+
+        <button class="btn btn-primary" onclick="revealResults()">
+            結果を発表！🎉
+        </button>
+    </div>
+</div>
+
+<!-- ====== 結果画面 ====== -->
+<div id="screen-results" class="screen">
+    <div class="screen-inner">
+        <p class="question-label-text">お題</p>
+        <div class="question-box small-question">
+            <p id="result-question" class="question-text"></p>
+        </div>
+
+        <div class="result-main">
+            <div class="result-count-display">
+                <span id="result-yes-count" class="result-big-num">0</span>
+                <span class="result-unit">人が「はい」と回答！</span>
+            </div>
+        </div>
+
+        <div class="result-bars">
+            <div class="result-bar-row">
+                <span class="bar-label yes-label">はい ✋</span>
+                <div class="bar-track">
+                    <div id="bar-yes" class="bar-fill bar-yes-fill"></div>
+                </div>
+                <span id="pct-yes" class="bar-pct">0%</span>
+            </div>
+            <div class="result-bar-row">
+                <span class="bar-label no-label">いいえ 🙅</span>
+                <div class="bar-track">
+                    <div id="bar-no" class="bar-fill bar-no-fill"></div>
+                </div>
+                <span id="pct-no" class="bar-pct">0%</span>
+            </div>
+        </div>
+
+        <div class="guess-area">
+            <p class="guess-text">🤔 さて、誰が押したのかな？</p>
+        </div>
+
+        <div id="host-controls" style="display:none">
+            <button class="btn btn-primary" onclick="nextQuestion()">次のお題へ ▶</button>
+            <button class="btn btn-ghost" onclick="endGame()">ゲーム終了</button>
+        </div>
+        <div id="player-waiting-next" style="display:none">
+            <p class="waiting-next-text">ホストが次のお題を選んでいます…</p>
+        </div>
+    </div>
+</div>
+
+<!-- ====== ローディングオーバーレイ ====== -->
+<div id="loading-overlay" class="loading-overlay" style="display:none">
+    <div class="loading-spinner"></div>
+    <p class="loading-text">読み込み中…</p>
+</div>
+
+<!-- ====== トースト通知 ====== -->
+<div id="toast" class="toast"></div>
+
+<!-- Firebase SDK (compat version - no build step needed) -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<!-- ユーザーが設定するFirebaseの設定ファイル -->
+<script src="firebase-config.js"></script>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
