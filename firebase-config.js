@@ -1,18 +1,12 @@
-// =====================================================
-//  Firebase 設定ファイル
-//  ここにあなたのFirebaseプロジェクトの設定を貼り付けてください
-//  設定手順: README.md の「Firebase セットアップ手順」を参照
-// =====================================================
-
 const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-    databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT_ID.appspot.com",
-    messagingSenderId: "YOUR_SENDER_ID",
-    appId: "YOUR_APP_ID"
+    apiKey: "AIzaSyAB4o9YTldzhpNRrtuU9dXFtJ0xlnBfo3M",
+    authDomain: "oshitanodaare.firebaseapp.com",
+    databaseURL: "https://oshitanodaare-default-rtdb.firebaseio.com",
+    projectId: "oshitanodaare",
+    storageBucket: "oshitanodaare.firebasestorage.app",
+    messagingSenderId: "909931433213",
+    appId: "1:909931433213:web:6bd8663b51eaf1a80f0294",
+    measurementId: "G-R6CCCT248Y"
 };
 
-// Firebase を初期化
 firebase.initializeApp(firebaseConfig);
